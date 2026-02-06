@@ -253,90 +253,94 @@ const AdminRecipes = () => {
                 ) : (
                     viewMode === 'cards' ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {paginated.map((recipe) => (
-                                <motion.div
-                                    key={recipe._id}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow"
-                                >
-                                    {/* Image */}
-                                    <div className="h-48 bg-gray-200 relative overflow-hidden">
-                                        <input type="checkbox" checked={selected.has(recipe._id)} onChange={(e) => {
-                                            const s = new Set(selected);
-                                            if (e.target.checked) s.add(recipe._id); else s.delete(recipe._id);
-                                            setSelected(s);
-                                        }} className="absolute left-3 top-3 z-10 w-4 h-4" />
-                                        <img
-                                            src={getRecipeImageUrl(recipe)}
-                                            alt={recipe.title}
-                                            className="w-full h-full object-cover"
-                                        />
-                                        <div className="absolute top-3 right-3">
-                                            {getStatusBadge(recipe.approvalStatus)}
-                                        </div>
-                                    </div>
-
-                                    {/* Content */}
-                                    <div className="p-5">
-                                        <h3 className="font-bold text-lg text-gray-900 mb-2 line-clamp-2">
-                                            {recipe.title}
-                                        </h3>
-                                        <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                                            {recipe.description}
-                                        </p>
-
-                                        {/* Owner Info */}
-                                        <div className="flex items-center gap-2 mb-4 text-sm text-gray-500">
-                                            <Users className="w-4 h-4" />
-                                            <span>By {recipe.owner?.username || 'Unknown'}</span>
-                                        </div>
-
-                                        {/* Rejection Reason */}
-                                        {recipe.approvalStatus === 'rejected' && recipe.rejectionReason && (
-                                            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-                                                <p className="text-xs font-medium text-red-800 mb-1">Rejection Reason:</p>
-                                                <p className="text-sm text-red-700">{recipe.rejectionReason}</p>
+                            {paginated.map((recipe) => {
+                                const img = getRecipeImageUrl(recipe);
+                                return (
+                                    <motion.div
+                                        key={`${recipe._id}-${img}`}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow"
+                                    >
+                                        {/* Image */}
+                                        <div className="h-48 bg-gray-200 relative overflow-hidden">
+                                            <input type="checkbox" checked={selected.has(recipe._id)} onChange={(e) => {
+                                                const s = new Set(selected);
+                                                if (e.target.checked) s.add(recipe._id); else s.delete(recipe._id);
+                                                setSelected(s);
+                                            }} className="absolute left-3 top-3 z-10 w-4 h-4" />
+                                            <img
+                                                key={`${recipe._id}-${getRecipeImageUrl(recipe)}`}
+                                                src={getRecipeImageUrl(recipe)}
+                                                alt={recipe.title}
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <div className="absolute top-3 right-3">
+                                                {getStatusBadge(recipe.approvalStatus)}
                                             </div>
-                                        )}
-
-                                        {/* Action Buttons */}
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={() => openDetails(recipe)}
-                                                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-sm font-medium"
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                                View
-                                            </button>
-                                            {recipe.approvalStatus !== 'approved' && (
-                                                <button
-                                                    onClick={() => handleApprove(recipe._id)}
-                                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-medium"
-                                                >
-                                                    <CheckCircle className="w-4 h-4" />
-                                                    Approve
-                                                </button>
-                                            )}
-                                            {recipe.approvalStatus !== 'rejected' && (
-                                                <button
-                                                    onClick={() => openRejectModal(recipe)}
-                                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm font-medium"
-                                                >
-                                                    <XCircle className="w-4 h-4" />
-                                                    Reject
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => handleDelete(recipe._id)}
-                                                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition text-sm font-medium"
-                                            >
-                                                Delete
-                                            </button>
                                         </div>
-                                    </div>
-                                </motion.div>
-                            ))}
+
+                                        {/* Content */}
+                                        <div className="p-5">
+                                            <h3 className="font-bold text-lg text-gray-900 mb-2 line-clamp-2">
+                                                {recipe.title}
+                                            </h3>
+                                            <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                                                {recipe.description}
+                                            </p>
+
+                                            {/* Owner Info */}
+                                            <div className="flex items-center gap-2 mb-4 text-sm text-gray-500">
+                                                <Users className="w-4 h-4" />
+                                                <span>By {recipe.owner?.username || 'Unknown'}</span>
+                                            </div>
+
+                                            {/* Rejection Reason */}
+                                            {recipe.approvalStatus === 'rejected' && recipe.rejectionReason && (
+                                                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                                    <p className="text-xs font-medium text-red-800 mb-1">Rejection Reason:</p>
+                                                    <p className="text-sm text-red-700">{recipe.rejectionReason}</p>
+                                                </div>
+                                            )}
+
+                                            {/* Action Buttons */}
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => openDetails(recipe)}
+                                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-sm font-medium"
+                                                >
+                                                    <Eye className="w-4 h-4" />
+                                                    View
+                                                </button>
+                                                {recipe.approvalStatus !== 'approved' && (
+                                                    <button
+                                                        onClick={() => handleApprove(recipe._id)}
+                                                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-medium"
+                                                    >
+                                                        <CheckCircle className="w-4 h-4" />
+                                                        Approve
+                                                    </button>
+                                                )}
+                                                {recipe.approvalStatus !== 'rejected' && (
+                                                    <button
+                                                        onClick={() => openRejectModal(recipe)}
+                                                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm font-medium"
+                                                    >
+                                                        <XCircle className="w-4 h-4" />
+                                                        Reject
+                                                    </button>
+                                                )}
+                                                <button
+                                                    onClick={() => handleDelete(recipe._id)}
+                                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition text-sm font-medium"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                );
+                            })}
                         </div>
                     ) : (
                         // Table view
@@ -349,6 +353,7 @@ const AdminRecipes = () => {
                                         <div className="flex items-center gap-3">
                                             <div className="w-14 h-10 bg-gray-100 rounded overflow-hidden flex-shrink-0">
                                                 <img
+                                                    key={`${r._id}-${getRecipeImageUrl(r)}`}
                                                     src={getRecipeImageUrl(r)}
                                                     alt="thumb"
                                                     className="w-full h-full object-cover"
@@ -469,6 +474,7 @@ const AdminRecipes = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <div className="h-64 bg-gray-100 rounded overflow-hidden">
                                 <img
+                                    key={selectedRecipe._id}
                                     src={getRecipeImageUrl(selectedRecipe)}
                                     alt="media"
                                     className="w-full h-full object-cover"

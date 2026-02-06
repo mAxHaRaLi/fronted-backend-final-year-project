@@ -130,31 +130,31 @@ const AddRecipe = () => {
             // 2. Check if it exists in available
             // 3. Create if not exists
 
-                try {
-                    // Check available
-                    let match = availableIngredients.find(ai => ai.name.toLowerCase() === item.name.toLowerCase());
+            try {
+                // Check available
+                let match = availableIngredients.find(ai => ai.name.toLowerCase() === item.name.toLowerCase());
 
-                    if (!match) {
-                        try {
-                            match = await createIngredient(item.name);
-                            match = { ...match, _id: String(match._id) };
-                            setAvailableIngredients(prev => [...prev, match]);
-                        } catch (err) {
-                            console.warn(`Could not create ${item.name}`, err);
-                        }
+                if (!match) {
+                    try {
+                        match = await createIngredient(item.name);
+                        match = { ...match, _id: String(match._id) };
+                        setAvailableIngredients(prev => [...prev, match]);
+                    } catch (err) {
+                        console.warn(`Could not create ${item.name}`, err);
                     }
-
-                    if (match) {
-                        const id = String(match._id);
-                        // Add to ingredients list if not already there
-                        setIngredients(prev => {
-                            if (prev.find(p => p.item === id)) return prev;
-                            return [...prev, { item: id, name: match.name, quantity: item.quantity }];
-                        });
-                    }
-                } catch (e) {
-                    console.error("Bulk add error item", item, e);
                 }
+
+                if (match) {
+                    const id = String(match._id);
+                    // Add to ingredients list if not already there
+                    setIngredients(prev => {
+                        if (prev.find(p => p.item === id)) return prev;
+                        return [...prev, { item: id, name: match.name, quantity: item.quantity }];
+                    });
+                }
+            } catch (e) {
+                console.error("Bulk add error item", item, e);
+            }
         }
 
         setLoading(false);
@@ -215,12 +215,10 @@ const AddRecipe = () => {
             data.append('instructions', instructions.join('\n\n'));
 
             media.forEach(file => {
-                data.append('media', file);
+                data.append('images', file);
             });
 
-            const res = await api.post('/recipes', data, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            const res = await api.post('/recipes', data);
 
             navigate(`/recipes/${res.data._id}`);
         } catch (error) {

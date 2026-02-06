@@ -80,6 +80,7 @@ const RecipeDetails = () => {
             <div className="relative h-96 w-full">
                 <div className="absolute inset-0 bg-gray-900/30 w-full h-full z-10" />
                 <img
+                    key={recipe._id}
                     src={getRecipeImageUrl(recipe)}
                     alt={recipe.title}
                     className="w-full h-full object-cover"

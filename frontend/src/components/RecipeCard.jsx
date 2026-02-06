@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Star, Users, ChefHat } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -11,14 +11,24 @@ const RecipeCard = ({ recipe }) => {
     const { user } = useAuth();
     const [liked, setLiked] = useState(false);
     const [likesCount, setLikesCount] = useState((recipe.likes && recipe.likes.length) || 0);
+    const [imageUrl, setImageUrl] = useState('');
 
+    // Sync imageUrl whenever recipe changes
+    useEffect(() => {
+        const url = getRecipeImageUrl(recipe);
+        setImageUrl(url);
+        console.log(`[RecipeCard] ${recipe._id}: Setting imageUrl to ${url}`);
+    }, [recipe._id, recipe.imageUrl, recipe.media]);
+
+    // Sync like status whenever recipe or user changes
     useEffect(() => {
         const id = user && user._id;
-        setLiked(id && recipe.likes && recipe.likes.map(l => String(l)).includes(String(id)));
+        const isLiked = id && recipe.likes && recipe.likes.map(l => String(l)).includes(String(id));
+        setLiked(!!isLiked);
         setLikesCount((recipe.likes && recipe.likes.length) || 0);
-    }, [recipe, user]);
+    }, [recipe._id, recipe.likes, user?._id]);
 
-    const handleLike = async (e) => {
+    const handleLike = useCallback(async (e) => {
         e.preventDefault();
         if (!user) return window.location.href = '/login';
         try {
@@ -28,7 +38,13 @@ const RecipeCard = ({ recipe }) => {
         } catch (err) {
             console.error(err);
         }
-    };
+    }, [user, recipe._id]);
+
+    // Force image to reload if URL changes
+    const handleImageError = useCallback(() => {
+        console.warn(`[RecipeCard] Image failed to load: ${imageUrl}`);
+    }, [imageUrl]);
+
     return (
         <motion.div
             layout
@@ -38,12 +54,15 @@ const RecipeCard = ({ recipe }) => {
             whileHover={{ y: -5, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" }}
             className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 flex flex-col h-full"
         >
-            <Link to={`/recipes/${recipe._id}`} className="block relative h-48 overflow-hidden">
-                <img
-                    src={getRecipeImageUrl(recipe)}
-                    alt={recipe.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+            <Link to={`/recipes/${recipe._id}`} className="block relative h-48 overflow-hidden bg-gray-100">
+                {imageUrl && (
+                    <img
+                        src={imageUrl}
+                        alt={recipe.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        onError={handleImageError}
+                    />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
                     <span className="text-white text-sm font-medium">View Details</span>
                 </div>

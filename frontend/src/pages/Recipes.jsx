@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { getRecipes } from '../services/api';
 import RecipeCard from '../components/RecipeCard';
+import { getRecipeImageUrl } from '../utils/imageUtils';
 
 const CATEGORIES = ["All", "Breakfast", "Lunch", "Dinner", "Dessert", "Vegetarian", "Healthy", "Quick"];
 
@@ -143,8 +144,8 @@ const Recipes = () => {
                                             key={cat}
                                             onClick={() => handleCategoryChange(cat)}
                                             className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${filters.category === cat
-                                                    ? 'bg-indigo-600 text-white shadow-md transform scale-105'
-                                                    : 'bg-white text-gray-600 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600'
+                                                ? 'bg-indigo-600 text-white shadow-md transform scale-105'
+                                                : 'bg-white text-gray-600 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600'
                                                 }`}
                                         >
                                             {cat}
@@ -169,10 +170,11 @@ const Recipes = () => {
                             layout
                             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
                         >
-                            <AnimatePresence mode='popLayout'>
-                                {recipes.map((recipe) => (
-                                    <RecipeCard key={recipe._id} recipe={recipe} />
-                                ))}
+                            <AnimatePresence mode='wait'>
+                                {recipes.map((recipe) => {
+                                    console.log(`[RecipesPage] Recipe: ID=${recipe._id}, imageUrl=${recipe.imageUrl}, hasMedia=${!!recipe.media?.[0]?.url}`);
+                                    return <RecipeCard key={recipe._id} recipe={recipe} />;
+                                })}
                             </AnimatePresence>
                         </motion.div>
 

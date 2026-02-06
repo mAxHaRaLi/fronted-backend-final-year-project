@@ -36,7 +36,7 @@ const Media = () => {
                 {items.map(i => (
                     <div key={i.mediaId} className="bg-white rounded shadow p-2">
                         <div className="h-40 bg-gray-100 overflow-hidden mb-2">
-                            <img src={i.url.startsWith('http') ? i.url : `http://localhost:5000${i.url}`} alt="media" className="w-full h-full object-cover" />
+                            <img key={i.mediaId} src={i.url.startsWith('http') ? i.url : `http://localhost:5000${i.url}`} alt="media" className="w-full h-full object-cover" />
                         </div>
                         <div className="text-sm text-gray-700 mb-2">{i.recipeTitle}</div>
                         <div className="flex gap-2">
